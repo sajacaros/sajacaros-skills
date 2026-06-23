@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>htmx 기술 문서</title>
+<style>
+  :root{--bg:#fff;--fg:#1f2328;--muted:#656d76;--border:#d0d7de;--accent:#0969da;--accent-soft:#ddf4ff;--code-bg:#f6f8fa;--sidebar-bg:#f6f8fa;--note:#0969da;--tip:#1a7f37;--warn:#9a6700;--max-content:820px;--sidebar-w:280px}
+  *{box-sizing:border-box}html{scroll-behavior:smooth}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;color:var(--fg);background:var(--bg);line-height:1.7;font-size:16px}
+  .layout{display:flex;align-items:flex-start}
+  .sidebar{width:var(--sidebar-w);flex:0 0 var(--sidebar-w);height:100vh;position:sticky;top:0;overflow-y:auto;background:var(--sidebar-bg);border-right:1px solid var(--border);padding:24px 18px}
+  .sidebar .doc-kicker{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+  .sidebar .doc-name{font-size:16px;font-weight:700;margin:4px 0 18px}
+  .sidebar nav a{display:block;color:var(--fg);text-decoration:none;padding:5px 10px;border-radius:6px;font-size:14px}
+  .sidebar nav a.sub{padding-left:24px;color:var(--muted);font-size:13px}
+  .sidebar nav a:hover{background:var(--accent-soft);color:var(--accent)}
+  main{flex:1 1 auto;min-width:0;padding:40px 48px 120px}
+  .content{max-width:var(--max-content);margin:0 auto}
+  .content h1{font-size:30px;line-height:1.3;margin:0 0 8px}
+  .content .subtitle{color:var(--muted);font-size:17px;margin:0 0 28px}
+  .content h2{font-size:23px;margin:44px 0 14px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+  .content h3{font-size:18px;margin:28px 0 10px}
+  .content p{margin:12px 0}.content ul,.content ol{margin:12px 0;padding-left:24px}.content li{margin:4px 0}.content a{color:var(--accent)}
+  .meta{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px}
+  .badge{display:inline-block;font-size:12px;padding:3px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent);border:1px solid var(--border)}
+  code{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace}
+  :not(pre)>code{background:var(--code-bg);padding:2px 6px;border-radius:5px;font-size:85%}
+  pre{background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:14px 16px;overflow-x:auto;font-size:13.5px;line-height:1.55}
+  pre code{background:none;padding:0}
+  .code-label{font-size:12px;color:var(--muted);margin:18px 0 -8px;font-weight:600}
+  table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14.5px}
+  th,td{border:1px solid var(--border);padding:8px 12px;text-align:left}th{background:var(--code-bg)}
+  .callout{border:1px solid var(--border);border-left-width:4px;border-radius:8px;padding:12px 16px;margin:16px 0;background:var(--code-bg)}
+  .callout .callout-title{font-weight:700;font-size:14px;margin-bottom:4px}
+  .callout.note{border-left-color:var(--note)}.callout.note .callout-title{color:var(--note)}
+  .callout.tip{border-left-color:var(--tip)}.callout.tip .callout-title{color:var(--tip)}
+  .callout.warn{border-left-color:var(--warn)}.callout.warn .callout-title{color:var(--warn)}
+  pre.ascii-diagram{background:var(--bg);color:var(--fg);line-height:1.3}
+  .objectives{background:var(--accent-soft);border:1px solid var(--border);border-radius:8px;padding:14px 18px;margin:16px 0}
+  .objectives .callout-title{color:var(--accent);font-weight:700;margin-bottom:6px}
+  footer.doc-footer{max-width:var(--max-content);margin:60px auto 0;padding-top:20px;border-top:1px solid var(--border);color:var(--muted);font-size:13px}
+  @media(max-width:900px){.layout{flex-direction:column}.sidebar{position:static;width:100%;height:auto;border-right:none;border-bottom:1px solid var(--border)}main{padding:24px 20px 80px}}
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="doc-kicker">오픈소스 기술 문서</div>
+    <div class="doc-name">htmx</div>
+    <nav>
+      <a href="#overview">1. 개요</a>
+      <a href="#concepts">2. 핵심 개념</a>
+      <a href="#architecture">3. 동작 원리</a>
+      <a href="#quickstart">4. 빠른 시작</a>
+      <a href="#usage">5. 기능별 사용법</a>
+      <a href="#poc-fit">6. PoC 적용 포인트</a>
+      <a href="#references">7. 참고 링크</a>
+    </nav>
+  </aside>
+  <main>
+    <article class="content">
+      <h1>htmx 기술 문서</h1>
+      <p class="subtitle">HTML 속성만으로 AJAX·부분 렌더링을 구현하는 경량 프런트엔드 라이브러리</p>
+      <div class="meta">
+        <span class="badge">기준: v2.x</span>
+        <span class="badge">License: BSD-2-Clause</span>
+        <span class="badge">의존성 없음(~14KB gzip)</span>
+      </div>
+
+      <section id="overview">
+        <h2>개요</h2>
+        <p><strong>htmx는 HTML 속성만으로 서버와 부분적으로 통신하고 화면 일부를 갱신할 수 있게 해주는 라이브러리다.</strong> JavaScript를 직접 작성하지 않고도 버튼·폼 같은 요소에 속성을 달아 AJAX 요청을 보내고, 응답 HTML 조각으로 특정 영역을 교체한다.</p>
+        <ul>
+          <li><strong>언제 쓰나</strong>: 서버 렌더링(MPA) 기반인데 SPA 수준의 부분 갱신·상호작용이 필요할 때.</li>
+          <li><strong>언제 안 쓰나</strong>: 클라이언트 상태가 복잡하고 오프라인·고도 인터랙션이 핵심인 앱(이 경우 React 등이 적합).</li>
+        </ul>
+      </section>
+
+      <section id="concepts">
+        <h2>핵심 개념</h2>
+        <ul>
+          <li><code>hx-get</code>/<code>hx-post</code> — 해당 요소가 이벤트 발생 시 보낼 HTTP 요청과 URL.</li>
+          <li><code>hx-target</code> — 응답으로 교체할 DOM 영역(CSS 선택자).</li>
+          <li><code>hx-swap</code> — 교체 방식(<code>innerHTML</code>, <code>outerHTML</code>, <code>beforeend</code> 등).</li>
+          <li><code>hx-trigger</code> — 요청을 유발하는 이벤트(<code>click</code>, <code>keyup changed delay:300ms</code> 등).</li>
+        </ul>
+      </section>
+
+      <section id="architecture">
+        <h2>동작 원리</h2>
+        <p>htmx는 DOM을 스캔해 <code>hx-*</code> 속성을 가진 요소에 이벤트 핸들러를 붙인다. 트리거가 발생하면 AJAX 요청을 보내고, 서버가 돌려준 <strong>HTML 조각</strong>을 <code>hx-target</code> 영역에 <code>hx-swap</code> 방식으로 끼워 넣는다.</p>
+        <pre class="ascii-diagram">  [사용자 클릭]
+       │  hx-get="/items"
+       ▼
+  ┌──────────┐   AJAX(HTML 조각)   ┌──────────┐
+  │ 브라우저  │ ──────────────────▶ │  서버    │
+  │ (htmx)   │ ◀────────────────── │ (템플릿) │
+  └────┬─────┘   &lt;li&gt;...&lt;/li&gt;       └──────────┘
+       │ hx-target/#list 영역을 swap
+       ▼
+  [부분 렌더링 완료]</pre>
+        <div class="callout note"><div class="callout-title">참고</div>서버는 JSON이 아니라 <strong>완성된 HTML 조각</strong>을 반환한다. 렌더링 책임이 서버에 있다는 점이 SPA와의 핵심 차이다.</div>
+      </section>
+
+      <section id="quickstart">
+        <h2>빠른 시작</h2>
+        <p class="code-label">1) 스크립트 한 줄 추가 (CDN)</p>
+        <pre><code>&lt;script src="https://unpkg.com/htmx.org@2"&gt;&lt;/script&gt;</code></pre>
+        <p class="code-label">2) 버튼 클릭 시 /items 응답으로 #list 를 교체</p>
+        <pre><code>&lt;button hx-get="/items" hx-target="#list" hx-swap="innerHTML"&gt;
+  불러오기
+&lt;/button&gt;
+&lt;ul id="list"&gt;&lt;/ul&gt;</code></pre>
+        <div class="callout tip"><div class="callout-title">팁</div>서버는 <code>/items</code>에서 <code>&lt;li&gt;...&lt;/li&gt;</code> 같은 조각만 반환하면 된다. 전체 페이지를 다시 그릴 필요가 없다.</div>
+      </section>
+
+      <section id="usage">
+        <h2>기능별 사용법</h2>
+
+        <h3>실시간 검색(디바운스)</h3>
+        <div class="objectives"><div class="callout-title">학습목표</div>입력 중 자동으로 서버 검색을 호출하고 결과 영역만 갱신한다.</div>
+        <p class="code-label">keyup 이벤트를 300ms 디바운스로 묶어 /search 호출</p>
+        <pre><code>&lt;input type="text" name="q"
+  hx-get="/search" hx-target="#results"
+  hx-trigger="keyup changed delay:300ms"&gt;
+&lt;div id="results"&gt;&lt;/div&gt;</code></pre>
+
+        <h3>무한 스크롤(append)</h3>
+        <div class="objectives"><div class="callout-title">학습목표</div>마지막 항목이 보이면 다음 페이지를 이어 붙인다.</div>
+        <p class="code-label">요소가 화면에 보일 때(revealed) 다음 페이지를 beforeend 로 추가</p>
+        <pre><code>&lt;div hx-get="/items?page=2"
+  hx-trigger="revealed" hx-swap="beforeend"&gt;
+  로딩 중...
+&lt;/div&gt;</code></pre>
+      </section>
+
+      <section id="poc-fit">
+        <h2>PoC 적용 포인트</h2>
+        <table>
+          <thead><tr><th>관점</th><th>평가</th></tr></thead>
+          <tbody>
+            <tr><td>도입 비용</td><td>낮음 — 스크립트 1줄, 기존 서버 템플릿 재사용</td></tr>
+            <tr><td>러닝커브</td><td>낮음 — 속성 몇 개. 단, 사고방식이 "서버가 HTML 반환"으로 바뀜</td></tr>
+            <tr><td>한계</td><td>복잡한 클라이언트 상태/오프라인에는 부적합</td></tr>
+            <tr><td>대안</td><td>React/Vue(클라이언트 중심), Turbo(Hotwire, 유사 철학)</td></tr>
+          </tbody>
+        </table>
+        <div class="callout warn"><div class="callout-title">주의</div>서버가 HTML 조각을 돌려주도록 엔드포인트를 설계해야 한다. 기존 JSON API만 있는 백엔드라면 조각 렌더링 레이어가 추가로 필요하다.</div>
+        <p><strong>우리 PoC에서 검증할 가설</strong></p>
+        <ul>
+          <li>[ ] 기존 서버 템플릿으로 부분 갱신 화면을 며칠 내 구현 가능한가</li>
+          <li>[ ] JS 번들 없이 목표 UX(검색·페이지네이션)를 충족하는가</li>
+        </ul>
+      </section>
+
+      <section id="references">
+        <h2>참고 링크</h2>
+        <ul>
+          <li>GitHub: <a href="https://github.com/bigskysoftware/htmx">bigskysoftware/htmx</a></li>
+          <li>공식 문서: <a href="https://htmx.org/docs/">htmx.org/docs</a></li>
+          <li>예제 모음: <a href="https://htmx.org/examples/">htmx.org/examples</a></li>
+        </ul>
+      </section>
+
+      <footer class="doc-footer">
+        <p>출처: github.com/bigskysoftware/htmx (README, examples), htmx.org/docs · 기준 버전: v2.x · 생성일: 2026-06-23</p>
+      </footer>
+    </article>
+  </main>
+</div>
+</body>
+</html>
